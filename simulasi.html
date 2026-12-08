@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Highway Racer — Teachable Machine Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: rgba(17, 25, 40, 0.78);
+      --bg-card-inner: rgba(11, 16, 28, 0.7);
+      --border-glass: rgba(255, 255, 255, 0.1);
+      --border-highlight: rgba(56, 189, 248, 0.35);
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.45);
+      --accent: #818cf8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(129, 140, 248, 0.12), transparent 38%),
+        linear-gradient(180deg, #090d16 0%, #0f172a 100%);
+      color: var(--text-main);
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      width: 100%;
+      max-width: 1060px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding: 16px 24px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    .brand-text h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #bae6fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-active-toggle {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.15);
+      color: #bae6fd;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      width: 100%;
+      max-width: 1060px;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Stats Bar above Game */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .hud-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-value.highlight {
+      color: var(--primary);
+    }
+
+    .stat-value.gold {
+      color: var(--warning);
+    }
+
+    .lives-hearts {
+      font-size: 1.15rem;
+      letter-spacing: 3px;
+    }
+
+    /* Game Arena Wrapper */
+    .arena-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 340px;
+      height: 540px;
+      max-width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 0 0 4px rgba(15, 23, 42, 0.9),
+        0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #1e293b;
+    }
+
+    /* Game Overlays */
+    .canvas-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 28px;
+      transition: opacity 0.25s ease;
+      z-index: 10;
+    }
+
+    .canvas-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid var(--border-highlight);
+      margin-bottom: 12px;
+    }
+
+    .canvas-overlay h2 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+
+    .canvas-overlay p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .gesture-guide {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .gesture-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.8rem;
+    }
+
+    .gesture-pill strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-top: 2px;
+      color: #fff;
+    }
+
+    .dot-white, .dot-red {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+    .dot-white { background: #f8fafc; box-shadow: 0 0 8px #fff; }
+    .dot-red { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    /* Mobile / Quick Touch Controls */
+    .quick-controls {
+      width: 340px;
+      max-width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .lane-btn {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-glass);
+      color: var(--text-main);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .lane-btn:hover {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .lane-btn.active-lane {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Right Panel: AI Vision Studio */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-muted);
+      border: 1px solid var(--border-glass);
+    }
+
+    .status-pill.online {
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-pill.online .status-dot {
+      animation: pulseDot 1.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    /* Webcam Box */
+    .webcam-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #05080f;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-glass);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .webcam-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .webcam-placeholder span.icon {
+      font-size: 2rem;
+      opacity: 0.7;
+    }
+
+    #webcam-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #webcam-wrapper canvas {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+
+    #webcam-wrapper.mirrored canvas {
+      transform: scaleX(-1);
+    }
+
+    .detected-banner {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(9, 13, 22, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-glass);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .detected-banner strong {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .cam-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    /* Confidence Bars */
+    .predictions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pred-item {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 9px 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .pred-item.pred-active {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .pred-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .pred-pct {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+    }
+
+    .pred-bar-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .pred-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.1s linear;
+    }
+
+    .pred-item.pred-active .pred-bar-fill {
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+    }
+
+    /* Settings Section */
+    .settings-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .field-label span.val {
+      color: var(--primary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .url-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-glass);
+      border-radius: 10px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .legend-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .legend-chip {
+      background: var(--bg-card-inner);
+      border: 1px solid var(--border-glass);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border-highlight);
+      color: var(--text-main);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation / Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon">🏎️</div>
+      <div class="brand-text">
+        <h1>AI Highway Racer</h1>
+        <p>Interactive Teachable Machine Vision Controller</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="pauseBtn" class="btn" onclick="togglePause()" title="Jeda Permainan (P)">
+        ⏸️ Jeda
+      </button>
+      <button id="soundBtn" class="btn btn-active-toggle" onclick="toggleSound()" title="Suara Efek">
+        🔊 Suara On
+      </button>
+      <button class="btn" onclick="restartGame()" title="Mulai Ulang">
+        🔄 Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="main-grid">
+
+    <!-- Left Column: Game Arena -->
+    <section class="glass-card arena-container">
+      <div class="hud-grid" style="width: 100%;">
+        <div class="stat-box">
+          <span class="stat-label">Skor</span>
+          <span id="scoreVal" class="stat-value highlight">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Skor Tertinggi</span>
+          <span id="highScoreVal" class="stat-value gold">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Kecepatan</span>
+          <span id="speedVal" class="stat-value">120 <small style="font-size:0.7rem;color:var(--text-muted)">km/j</small></span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Nyawa</span>
+          <span id="livesVal" class="stat-value lives-hearts">❤️❤️❤️</span>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="gameCanvas" width="340" height="540"></canvas>
+
+        <!-- Start / Game Over Overlay -->
+        <div id="gameOverlay" class="canvas-overlay">
+          <span id="overlayBadge" class="overlay-badge">Teachable Machine Ready</span>
+          <h2 id="overlayTitle">Siap Balapan?</h2>
+          <p id="overlayDesc">Kendalikan mobil menggunakan objek warna di kamera AI, tombol keyboard (A/D atau Panah), maupun tombol sentuh.</p>
+
+          <div class="gesture-guide">
+            <div class="gesture-pill">
+              <span class="dot-white"></span> Objek Putih
+              <strong>⬅️ Jalur Kiri</strong>
+            </div>
+            <div class="gesture-pill">
+              <span class="dot-red"></span> Objek Merah
+              <strong>Jalur Kanan ➡️</strong>
+            </div>
+          </div>
+
+          <button id="primaryPlayBtn" class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 1rem;" onclick="startGame()">
+            🚀 Mulai Balapan
+          </button>
+        </div>
+      </div>
+
+      <!-- Touch / Click Controls -->
+      <div class="quick-controls">
+        <button id="btnLeftLane" class="lane-btn active-lane" onclick="setLane(0)">
+          ⬅️ Jalur Kiri (A)
+        </button>
+        <button id="btnRightLane" class="lane-btn" onclick="setLane(1)">
+          Jalur Kanan (D) ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- Right Column: AI Vision & Controls -->
+    <aside class="side-panel">
+
+      <!-- Camera & AI Predictions Card -->
+      <div class="glass-card">
+        <div class="panel-title-row">
+          <div class="panel-title">📷 AI Vision Studio</div>
+          <div id="aiStatusPill" class="status-pill">
+            <span class="status-dot"></span>
+            <span id="aiStatusText">Offline</span>
+          </div>
+        </div>
+
+        <div class="webcam-stage">
+          <div id="webcam-wrapper">
+            <div class="webcam-placeholder">
+              <span class="icon">🤖</span>
+              <span>Klik <strong>Aktifkan AI & Kamera</strong> untuk mengemudi tanpa sentuh!</span>
+            </div>
+          </div>
+
+          <div class="detected-banner">
+            <span>Prediksi Utama:</span>
+            <strong id="topLabelText">Menunggu AI...</strong>
+          </div>
+        </div>
+
+        <div class="cam-controls">
+          <button id="startAiBtn" class="btn btn-success" onclick="toggleAI()">
+            ⚡ Aktifkan AI & Kamera
+          </button>
+          <button id="mirrorBtn" class="btn" onclick="toggleMirror()" title="Mirror Kamera">
+            🪞 Mirror
+          </button>
+        </div>
+
+        <div id="predictionsContainer" class="predictions-list">
+          <div class="pred-item">
+            <div class="pred-header">
+              <span>Kiri (Putih)</span>
+              <span class="pred-pct">0%</span>
+            </div>
+            <div class="pred-bar-bg"><div class="pred-bar-fill" style="width: 0%"></div></div>
+          </div>
+          <div class="pred-item">
+            <div class="pred-header">
+              <span>Kanan (Merah)</span>
+              <span class="pred-pct">0%</span>
+            </div>
+            <div class="pred-bar-bg"><div class="pred-bar-fill" style="width: 0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Configuration & Legend Card -->
+      <div class="glass-card">
+        <div class="panel-title-row" style="margin-bottom: 10px;">
+          <div class="panel-title">⚙️ Konfigurasi AI & Item</div>
+        </div>
+
+        <div class="settings-group">
+          <div class="field-group">
+            <div class="field-label">
+              <span>Ambang Akurasi AI (Threshold)</span>
+              <span id="thresholdLabel" class="val">70%</span>
+            </div>
+            <input id="thresholdSlider" type="range" min="40" max="95" step="5" value="70" oninput="updateThreshold(this.value)">
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">
+              <span>Teachable Machine Model URL</span>
+            </div>
+            <div class="url-input-row">
+              <input id="modelUrlInput" type="text" class="text-input" value="https://teachablemachine.withgoogle.com/models/H-iKxLc-W/" placeholder="https://teachablemachine.withgoogle.com/models/.../">
+            </div>
+          </div>
+
+          <div class="legend-list">
+            <div class="legend-chip">🪙 <span><strong>Koin Emas</strong><br>+5 Poin Bonus</span></div>
+            <div class="legend-chip">🛡️ <span><strong>Perisai Biru</strong><br>Kebal Tabrakan</span></div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <div id="toast" class="toast">Notifikasi</div>
+
+  <!-- TensorFlow.js & Teachable Machine Image Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+  <script>
+    // ==========================================
+    // 1. AUDIO SYNTHESIZER (WEB AUDIO API)
+    // ==========================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, type = "sine", duration = 0.12, vol = 0.12) {
+      if (!soundEnabled) return;
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function sfxSwitchLane() { playTone(420, "triangle", 0.08, 0.09); }
+    function sfxCoin() {
+      playTone(880, "sine", 0.09, 0.12);
+      setTimeout(() => playTone(1175, "sine", 0.14, 0.12), 70);
+    }
+    function sfxShield() {
+      playTone(520, "sine", 0.1, 0.13);
+      setTimeout(() => playTone(780, "triangle", 0.2, 0.13), 80);
+    }
+    function sfxCrash() { playTone(130, "sawtooth", 0.28, 0.2); }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("soundBtn");
+      btn.innerText = soundEnabled ? "🔊 Suara On" : "🔇 Suara Off";
+      btn.classList.toggle("btn-active-toggle", soundEnabled);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+    }
+
+    // ==========================================
+    // 2. TEACHABLE MACHINE AI INTEGRATION
+    // ==========================================
+    let model = null;
+    let webcam = null;
+    let maxPredictions = 0;
+    let isAiActive = false;
+    let isMirrored = false;
+    let confidenceThreshold = 0.70;
+    let lastDetectedGesture = "none";
+
+    function updateThreshold(val) {
+      confidenceThreshold = Number(val) / 100;
+      document.getElementById("thresholdLabel").innerText = `${val}%`;
+    }
+
+    function toggleMirror() {
+      isMirrored = !isMirrored;
+      document.getElementById("webcam-wrapper").classList.toggle("mirrored", isMirrored);
+      document.getElementById("mirrorBtn").classList.toggle("btn-active-toggle", isMirrored);
+    }
+
+    async function toggleAI() {
+      if (isAiActive) {
+        stopAI();
+      } else {
+        await initAI();
+      }
+    }
+
+    function stopAI() {
+      isAiActive = false;
+      if (webcam) {
+        try { webcam.stop(); } catch (e) {}
+      }
+      document.getElementById("webcam-wrapper").innerHTML = `
+        <div class="webcam-placeholder">
+          <span class="icon">📷</span>
+          <span>Kamera dihentikan. Klik tombol di bawah untuk mengaktifkan kembali.</span>
+        </div>`;
+      const btn = document.getElementById("startAiBtn");
+      btn.innerText = "⚡ Aktifkan AI & Kamera";
+      btn.className = "btn btn-success";
+      btn.disabled = false;
+
+      const pill = document.getElementById("aiStatusPill");
+      pill.classList.remove("online");
+      document.getElementById("aiStatusText").innerText = "Offline";
+      document.getElementById("topLabelText").innerText = "AI Nonaktif";
+      showToast("Kamera & AI dinonaktifkan.");
+    }
+
+    async function initAI() {
+      let baseUrl = document.getElementById("modelUrlInput").value.trim();
+      if (!baseUrl.endsWith("/")) baseUrl += "/";
+
+      const modelURL = baseUrl + "model.json";
+      const metadataURL = baseUrl + "metadata.json";
+      const btn = document.getElementById("startAiBtn");
+
+      btn.innerText = "⏳ Memuat Model AI...";
+      btn.disabled = true;
+
+      try {
+        model = await tmImage.load(modelURL, metadataURL);
+        maxPredictions = model.getTotalClasses();
+
+        webcam = new tmImage.Webcam(360, 270, false);
+        await webcam.setup();
+        await webcam.play();
+
+        const wrapper = document.getElementById("webcam-wrapper");
+        wrapper.innerHTML = "";
+        wrapper.appendChild(webcam.canvas);
+
+        buildPredictionBars(model.getClassLabels());
+
+        isAiActive = true;
+        btn.innerText = "⏹️ Matikan Kamera";
+        btn.className = "btn btn-danger";
+        btn.disabled = false;
+
+        const pill = document.getElementById("aiStatusPill");
+        pill.classList.add("online");
+        document.getElementById("aiStatusText").innerText = "AI Aktif";
+
+        showToast("AI & Kamera berhasil diaktifkan!");
+        window.requestAnimationFrame(loopAI);
+      } catch (error) {
+        console.error("Gagal memuat AI atau Kamera:", error);
+        btn.innerText = "⚡ Aktifkan AI & Kamera";
+        btn.className = "btn btn-success";
+        btn.disabled = false;
+        showToast("Gagal memuat kamera atau URL model tidak valid.");
+      }
+    }
+
+    function buildPredictionBars(labels) {
+      const container = document.getElementById("predictionsContainer");
+      container.innerHTML = "";
+      labels.forEach((label, idx) => {
+        const item = document.createElement("div");
+        item.className = "pred-item";
+        item.id = `pred-item-${idx}`;
+        item.innerHTML = `
+          <div class="pred-header">
+            <span>${label}</span>
+            <span class="pred-pct" id="pred-pct-${idx}">0%</span>
+          </div>
+          <div class="pred-bar-bg">
+            <div class="pred-bar-fill" id="pred-bar-${idx}" style="width: 0%"></div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    async function loopAI() {
+      if (!isAiActive) return;
+      webcam.update();
+      await predictAI();
+      window.requestAnimationFrame(loopAI);
+    }
+
+    async function predictAI() {
+      const prediction = await model.predict(webcam.canvas);
+
+      let highestProb = 0;
+      let bestClass = "None";
+      let bestIdx = -1;
+
+      for (let i = 0; i < maxPredictions; i++) {
+        const prob = prediction[i].probability;
+        const pct = Math.round(prob * 100);
+
+        const pctEl = document.getElementById(`pred-pct-${i}`);
+        const barEl = document.getElementById(`pred-bar-${i}`);
+        const itemEl = document.getElementById(`pred-item-${i}`);
+
+        if (pctEl && barEl && itemEl) {
+          pctEl.innerText = `${pct}%`;
+          barEl.style.width = `${pct}%`;
+          itemEl.classList.remove("pred-active");
+        }
+
+        if (prob > highestProb) {
+          highestProb = prob;
+          bestClass = prediction[i].className;
+          bestIdx = i;
+        }
+      }
+
+      if (bestIdx >= 0) {
+        const bestItem = document.getElementById(`pred-item-${bestIdx}`);
+        if (bestItem && highestProb >= confidenceThreshold) {
+          bestItem.classList.add("pred-active");
+        }
+      }
+
+      document.getElementById("topLabelText").innerText =
+        `${bestClass} (${(highestProb * 100).toFixed(0)}%)`;
+
+      const detectedName = bestClass.trim().toLowerCase();
+
+      if (gameState === "playing" && highestProb >= confidenceThreshold) {
+        if (detectedName !== "none" && detectedName !== lastDetectedGesture) {
+          if (detectedName.includes("kiri") || detectedName.includes("putih") || detectedName.includes("left")) {
+            setLane(0);
+          } else if (detectedName.includes("kanan") || detectedName.includes("merah") || detectedName.includes("right")) {
+            setLane(1);
+          }
+          lastDetectedGesture = detectedName;
+        } else if (detectedName.includes("none") || detectedName.includes("netral")) {
+          lastDetectedGesture = "none";
+        }
+      }
+    }
+
+    // ==========================================
+    // 3. MODERN RACING GAME ENGINE
+    // ==========================================
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const STORAGE_KEY = "tm_highway_racer_highscore";
+    let highScore = Number(localStorage.getItem(STORAGE_KEY) || 0);
+    document.getElementById("highScoreVal").innerText = highScore;
+
+    // Game States: "menu" | "playing" | "paused" | "gameover"
+    let gameState = "menu";
+
+    const roadMargin = 32;
+    const roadWidth = canvas.width - roadMargin * 2;
+    const laneWidth = roadWidth / 2;
+
+    const carWidth = 48;
+    const carHeight = 84;
+
+    const lanes = [
+      roadMargin + laneWidth * 0.5 - carWidth / 2, // Lane 0 (Left)
+      roadMargin + laneWidth * 1.5 - carWidth / 2  // Lane 1 (Right)
+    ];
+
+    let score = 0;
+    let lives = 3;
+    let frames = 0;
+    let roadOffset = 0;
+    let gameSpeed = 4.5;
+    let currentLane = 0;
+    let shieldTimer = 0; // Frames of active shield
+    let invulnerableTimer = 0; // Post-hit blink frames
+    let screenShake = 0;
+
+    let player = {
+      x: lanes[0],
+      y: canvas.height - carHeight - 28,
+      width: carWidth,
+      height: carHeight,
+      tilt: 0
+    };
+
+    let enemies = [];
+    let items = []; // Coins and Shields
+    let particles = [];
+    let floatingTexts = [];
+
+    const ENEMY_COLORS = [
+      { body: "#ef4444", roof: "#991b1b", light: "#fca5a5" },
+      { body: "#f97316", roof: "#9a3412", light: "#fdba74" },
+      { body: "#a855f7", roof: "#6b21a8", light: "#d8b4fe" },
+      { body: "#eab308", roof: "#854d0e", light: "#fef08a" }
+    ];
+
+    function setLane(targetLane) {
+      if (targetLane === currentLane) return;
+      if (targetLane < 0 || targetLane > 1) return;
+      currentLane = targetLane;
+      sfxSwitchLane();
+      updateLaneButtons();
+    }
+
+    function updateLaneButtons() {
+      document.getElementById("btnLeftLane").classList.toggle("active-lane", currentLane === 0);
+      document.getElementById("btnRightLane").classList.toggle("active-lane", currentLane === 1);
+    }
+
+    function updateHUD() {
+      document.getElementById("scoreVal").innerText = score;
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem(STORAGE_KEY, String(highScore));
+      }
+      document.getElementById("highScoreVal").innerText = highScore;
+
+      const kmh = Math.round(80 + gameSpeed * 18);
+      document.getElementById("speedVal").innerHTML =
+        `${kmh} <small style="font-size:0.7rem;color:var(--text-muted)">km/j</small>`;
+
+      document.getElementById("livesVal").innerText =
+        lives > 0 ? "❤️".repeat(lives) + "🖤".repeat(3 - lives) : "💀";
+    }
+
+    function startGame() {
+      ensureAudio();
+      score = 0;
+      lives = 3;
+      frames = 0;
+      gameSpeed = 4.5;
+      currentLane = 0;
+      player.x = lanes[0];
+      player.tilt = 0;
+      shieldTimer = 0;
+      invulnerableTimer = 0;
+      screenShake = 0;
+      enemies = [];
+      items = [];
+      particles = [];
+      floatingTexts = [];
+      lastDetectedGesture = "none";
+
+      gameState = "playing";
+      document.getElementById("gameOverlay").classList.add("hidden");
+      document.getElementById("pauseBtn").innerText = "⏸️ Jeda";
+      updateLaneButtons();
+      updateHUD();
+    }
+
+    function restartGame() {
+      startGame();
+    }
+
+    function togglePause() {
+      if (gameState === "playing") {
+        gameState = "paused";
+        document.getElementById("pauseBtn").innerText = "▶️ Lanjut";
+        showOverlay("Permainan Dijeda", "Istirahat sejenak! Klik tombol di bawah atau tekan P untuk melanjutkan.", "▶️ Lanjutkan", "Mode Jeda");
+      } else if (gameState === "paused") {
+        gameState = "playing";
+        document.getElementById("pauseBtn").innerText = "⏸️ Jeda";
+        document.getElementById("gameOverlay").classList.add("hidden");
+      }
+    }
+
+    function triggerGameOver() {
+      gameState = "gameover";
+      const isNewRecord = score >= highScore && score > 0;
+      showOverlay(
+        "Tabrakan Fatal!",
+        `Skor Akhir Kamu: ${score} poin.${isNewRecord ? " 🏆 Rekor Tertinggi Baru!" : ""} Tekan Spasi atau tombol di bawah untuk balapan lagi.`,
+        "🔄 Main Lagi",
+        isNewRecord ? "New High Score!" : "Game Over"
+      );
+    }
+
+    function showOverlay(title, desc, btnLabel, badgeText) {
+      document.getElementById("overlayBadge").innerText = badgeText;
+      document.getElementById("overlayTitle").innerText = title;
+      document.getElementById("overlayDesc").innerText = desc;
+      const btn = document.getElementById("primaryPlayBtn");
+      btn.innerText = btnLabel;
+      btn.onclick = () => {
+        if (gameState === "paused") togglePause();
+        else startGame();
+      };
+      document.getElementById("gameOverlay").classList.remove("hidden");
+    }
+
+    // Keyboard Controls
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT") return;
+
+      if (e.key === " " || e.code === "Space") {
+        if (gameState === "menu" || gameState === "gameover") {
+          e.preventDefault();
+          startGame();
+        }
+        return;
+      }
+
+      if (e.key === "p" || e.key === "P") {
+        togglePause();
+        return;
+      }
+
+      if (gameState === "playing") {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          setLane(0);
+        } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          setLane(1);
+        }
+      }
+    });
+
+    // Collision helper (slightly inset hitbox for fair feel)
+    function checkCollision(r1, r2, pad = 6) {
+      return (
+        r1.x + pad < r2.x + r2.width - pad &&
+        r1.x + r1.width - pad > r2.x + pad &&
+        r1.y + pad < r2.y + r2.height - pad &&
+        r1.y + r1.height - pad > r2.y + pad
+      );
+    }
+
+    function spawnBurst(x, y, color, count = 16) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 4;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 3 + Math.random() * 4,
+          alpha: 1,
+          color
+        });
+      }
+    }
+
+    function addFloatingText(x, y, text, color = "#38bdf8") {
+      floatingTexts.push({ x, y, text, color, alpha: 1 });
+    }
+
+    // Drawing Helpers
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.closePath();
+    }
+
+    function drawCar(x, y, w, h, palette, isPlayer = false, tilt = 0) {
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.rotate(tilt);
+
+      const hw = w / 2;
+      const hh = h / 2;
+
+      // Drop Shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+      drawRoundedRect(-hw + 3, -hh + 5, w, h, 12);
+      ctx.fill();
+
+      // Tires
+      ctx.fillStyle = "#090d16";
+      const tireW = 6;
+      const tireH = 16;
+      ctx.fillRect(-hw - 3, -hh + 12, tireW, tireH);
+      ctx.fillRect(hw - 3, -hh + 12, tireW, tireH);
+      ctx.fillRect(-hw - 3, hh - 28, tireW, tireH);
+      ctx.fillRect(hw - 3, hh - 28, tireW, tireH);
+
+      // Main Chassis
+      ctx.fillStyle = palette.body;
+      drawRoundedRect(-hw, -hh, w, h, 12);
+      ctx.fill();
+
+      // Racing Stripe
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.fillRect(-4, -hh + 4, 8, h - 8);
+
+      // Cabin / Windshield
+      ctx.fillStyle = "#0f172a";
+      drawRoundedRect(-hw + 6, -hh + 18, w - 12, h - 38, 7);
+      ctx.fill();
+
+      // Roof
+      ctx.fillStyle = palette.roof;
+      drawRoundedRect(-hw + 9, -hh + 28, w - 18, h - 56, 5);
+      ctx.fill();
+
+      // Headlights & Taillights
+      if (isPlayer) {
+        // Headlights pointing up + beam
+        const grad = ctx.createLinearGradient(0, -hh, 0, -hh - 45);
+        grad.addColorStop(0, "rgba(186, 230, 253, 0.45)");
+        grad.addColorStop(1, "rgba(186, 230, 253, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-hw + 4, -hh);
+        ctx.lineTo(-hw - 8, -hh - 45);
+        ctx.lineTo(-4, -hh - 45);
+        ctx.lineTo(-6, -hh);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(hw - 4, -hh);
+        ctx.lineTo(hw + 8, -hh - 45);
+        ctx.lineTo(4, -hh - 45);
+        ctx.lineTo(6, -hh);
+        ctx.fill();
+
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(-hw + 6, -hh + 1, 10, 4);
+        ctx.fillRect(hw - 16, -hh + 1, 10, 4);
+
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(-hw + 7, hh - 4, 9, 3);
+        ctx.fillRect(hw - 16, hh - 4, 9, 3);
+      } else {
+        // Enemy moving down
+        ctx.fillStyle = palette.light;
+        ctx.fillRect(-hw + 6, hh - 5, 10, 4);
+        ctx.fillRect(hw - 16, hh - 5, 10, 4);
+
+        ctx.fillStyle = "#7f1d1d";
+        ctx.fillRect(-hw + 7, -hh + 2, 9, 3);
+        ctx.fillRect(hw - 16, -hh + 2, 9, 3);
+      }
+
+      ctx.restore();
+    }
+
+    function drawRoad() {
+      // Grass / Neon shoulders
+      ctx.fillStyle = "#0b1324";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Shoulder Rumble Strips
+      const stripHeight = 28;
+      for (let y = -stripHeight; y < canvas.height + stripHeight; y += stripHeight) {
+        const posY = y + (roadOffset % (stripHeight * 2));
+        const isAlt = Math.floor((y + roadOffset) / stripHeight) % 2 === 0;
+        ctx.fillStyle = isAlt ? "#ef4444" : "#f8fafc";
+        ctx.fillRect(roadMargin - 8, posY, 8, stripHeight);
+        ctx.fillRect(canvas.width - roadMargin, posY, 8, stripHeight);
+      }
+
+      // Asphalt
+      const roadGrad = ctx.createLinearGradient(roadMargin, 0, canvas.width - roadMargin, 0);
+      roadGrad.addColorStop(0, "#1e293b");
+      roadGrad.addColorStop(0.5, "#263449");
+      roadGrad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = roadGrad;
+      ctx.fillRect(roadMargin, 0, roadWidth, canvas.height);
+
+      // Center Dashed Divider
+      ctx.fillStyle = "rgba(248, 250, 252, 0.85)";
+      const centerX = canvas.width / 2 - 3;
+      for (let i = -60; i < canvas.height + 60; i += 56) {
+        const lineY = i + (roadOffset % 56);
+        drawRoundedRect(centerX, lineY, 6, 32, 3);
+        ctx.fill();
+      }
+    }
+
+    function updateGame() {
+      frames++;
+      roadOffset += gameSpeed * 1.15;
+
+      if (shieldTimer > 0) shieldTimer--;
+      if (invulnerableTimer > 0) invulnerableTimer--;
+      if (screenShake > 0) screenShake *= 0.85;
+
+      // Smooth lane interpolation + tilt
+      const targetX = lanes[currentLane];
+      const dx = targetX - player.x;
+      player.x += dx * 0.22;
+      player.tilt = (dx / laneWidth) * 0.35;
+
+      // Player Exhaust Particles
+      if (frames % 3 === 0) {
+        particles.push({
+          x: player.x + player.width / 2 + (Math.random() * 8 - 4),
+          y: player.y + player.height + 2,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: 2 + Math.random() * 1.5,
+          size: 3 + Math.random() * 3,
+          alpha: 0.55,
+          color: shieldTimer > 0 ? "#38bdf8" : "#94a3b8"
+        });
+      }
+
+      // Spawn Enemies dynamically based on speed
+      const spawnInterval = Math.max(46, Math.round(92 - gameSpeed * 4.5));
+      if (frames % spawnInterval === 0) {
+        const randomLane = Math.floor(Math.random() * 2);
+        const palette = ENEMY_COLORS[Math.floor(Math.random() * ENEMY_COLORS.length)];
+        enemies.push({
+          lane: randomLane,
+          x: lanes[randomLane],
+          y: -carHeight - 10,
+          width: carWidth,
+          height: carHeight,
+          palette
+        });
+      }
+
+      // Spawn Coins / Shield Power-ups
+      if (frames % 135 === 0) {
+        const itemLane = Math.floor(Math.random() * 2);
+        const itemX = roadMargin + laneWidth * (itemLane + 0.5) - 15;
+        // Avoid overlapping right on top of an enemy
+        const tooClose = enemies.some(e => e.lane === itemLane && e.y < 80);
+        if (!tooClose) {
+          const isShield = Math.random() < 0.24;
+          items.push({
+            type: isShield ? "shield" : "coin",
+            x: itemX,
+            y: -40,
+            width: 30,
+            height: 30
+          });
+        }
+      }
+
+      const playerRect = {
+        x: player.x,
+        y: player.y,
+        width: player.width,
+        height: player.height
+      };
+
+      // Update Items
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += gameSpeed * 0.95;
+
+        if (checkCollision(playerRect, it, 2)) {
+          if (it.type === "coin") {
+            score += 5;
+            sfxCoin();
+            spawnBurst(it.x + 15, it.y + 15, "#fbbf24", 12);
+            addFloatingText(it.x + 15, it.y, "+5", "#fbbf24");
+          } else {
+            shieldTimer = 360; // ~6 seconds at 60fps
+            sfxShield();
+            spawnBurst(it.x + 15, it.y + 15, "#38bdf8", 16);
+            addFloatingText(it.x + 15, it.y, "SHIELD!", "#38bdf8");
+          }
+          items.splice(i, 1);
+          updateHUD();
+          continue;
+        }
+
+        if (it.y > canvas.height + 40) {
+          items.splice(i, 1);
+        }
+      }
+
+      // Update Enemies
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        en.y += gameSpeed;
+
+        if (checkCollision(playerRect, en, 7)) {
+          if (shieldTimer > 0) {
+            // Destroy enemy with shield
+            sfxCoin();
+            spawnBurst(en.x + en.width / 2, en.y + en.height / 2, "#38bdf8", 20);
+            addFloatingText(en.x + en.width / 2, en.y, "BLOCKED!", "#38bdf8");
+            shieldTimer = 0;
+            enemies.splice(i, 1);
+            continue;
+          } else if (invulnerableTimer === 0) {
+            lives--;
+            sfxCrash();
+            screenShake = 10;
+            spawnBurst(player.x + player.width / 2, player.y + 20, "#ef4444", 24);
+            enemies.splice(i, 1);
+            updateHUD();
+
+            if (lives <= 0) {
+              triggerGameOver();
+              return;
+            } else {
+              invulnerableTimer = 90;
+              addFloatingText(player.x + player.width / 2, player.y, "-1 ❤️", "#ef4444");
+            }
+            continue;
+          }
+        }
+
+        if (en.y > canvas.height + 20) {
+          enemies.splice(i, 1);
+          score++;
+          if (score % 6 === 0 && gameSpeed < 12) {
+            gameSpeed += 0.35;
+          }
+          updateHUD();
+        }
+      }
+
+      // Update Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.03;
+        if (p.alpha <= 0) particles.splice(i, 1);
+      }
+
+      // Update Floating Texts
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y -= 1.2;
+        ft.alpha -= 0.022;
+        if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+      }
+    }
+
+    function renderGame() {
+      ctx.save();
+      if (screenShake > 0.5) {
+        const sx = (Math.random() - 0.5) * screenShake;
+        const sy = (Math.random() - 0.5) * screenShake;
+        ctx.translate(sx, sy);
+      }
+
+      drawRoad();
+
+      // Draw Items
+      items.forEach((it) => {
+        const cx = it.x + it.width / 2;
+        const cy = it.y + it.height / 2;
+        const pulse = Math.sin(frames * 0.12) * 2;
+
+        ctx.save();
+        if (it.type === "coin") {
+          ctx.fillStyle = "#f59e0b";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 13 + pulse * 0.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = "#fffbeb";
+          ctx.font = "bold 13px Outfit";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("$", cx, cy + 1);
+        } else {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+          ctx.beginPath();
+          ctx.arc(cx, cy, 16 + pulse * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.font = "15px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("🛡️", cx, cy + 1);
+        }
+        ctx.restore();
+      });
+
+      // Draw Enemies
+      enemies.forEach((en) => {
+        drawCar(en.x, en.y, en.width, en.height, en.palette, false, 0);
+      });
+
+      // Draw Particles
+      particles.forEach((p) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Draw Player Car (blink when invulnerable)
+      const blinkSkip = invulnerableTimer > 0 && Math.floor(invulnerableTimer / 5) % 2 === 0;
+      if (!blinkSkip) {
+        drawCar(
+          player.x,
+          player.y,
+          player.width,
+          player.height,
+          { body: "#0ea5e9", roof: "#0369a1", light: "#e0f2fe" },
+          true,
+          player.tilt
+        );
+      }
+
+      // Draw Active Shield Bubble around Player
+      if (shieldTimer > 0) {
+        ctx.save();
+        const cx = player.x + player.width / 2;
+        const cy = player.y + player.height / 2;
+        ctx.strokeStyle = shieldTimer < 90 && frames % 10 < 5 ? "#f8fafc" : "#38bdf8";
+        ctx.lineWidth = 3;
+        ctx.fillStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, player.width * 0.72, player.height * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw Floating Texts
+      floatingTexts.forEach((ft) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.fillStyle = ft.color;
+        ctx.font = "800 15px Outfit";
+        ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function gameLoop() {
+      if (gameState === "playing") {
+        updateGame();
+      } else if (gameState === "menu") {
+        // Gentle idle road scroll in background
+        frames++;
+        roadOffset += 1.5;
+      }
+      renderGame();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Boot Loop
+    gameLoop();
+  </script>
+</body>
+</html>
